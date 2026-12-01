@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 OUT = ROOT + '/renders/final'
 os.makedirs(OUT, exist_ok=True)
-BUDGET = 9900.0            # seconds for rendering; leaves >14 min of the 3 h for comp + encode
+BUDGET = float(os.environ.get('RENDER_BUDGET', 9900.0))           # seconds for rendering; leaves >14 min of the 3 h for comp + encode
 LEN = {1: 78, 2: 74, 3: 56, 4: 84, 5: 104, 6: 84}
 ORDER = [5, 3, 4, 2, 6, 1]                         # emotional close-ups first
 SPP = {1: 48, 2: 26, 3: 28, 4: 28, 5: 28, 6: 52}
@@ -32,7 +32,9 @@ for i, s in enumerate(ORDER):
     remaining = BUDGET - (time.time() - t0)
     need = sum(est(k, SPP[k]) for k in rest)
     # scale only the sample dependent part so everything that is left fits
-    if need > remaining or need < remaining * 0.90:
+    if os.environ.get('FIXED_SPP'):                # slow machines: keep the planned quality, ignore the budget
+        spp = SPP[s]
+    elif need > remaining or need < remaining * 0.90:
         fixed = sum(LEN[k] * MODEL[k][0] * slow for k in rest)
         var = need - fixed
         f = max(0.5, min(1.35, (remaining * 0.97 - fixed) / var))
