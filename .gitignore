@@ -17,3 +17,6 @@ __pycache__/
 .env
 *.pem
 *.key
+
+# local exports of this branch (patches, bundle)
+exports/
