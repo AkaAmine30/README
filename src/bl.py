@@ -5,12 +5,30 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def gpu():
+    """Pick the best Cycles device: METAL (Apple), OPTIX/CUDA/HIP/ONEAPI, else CPU.
+    Force one with CYCLES_DEVICE=CPU|METAL|OPTIX|CUDA|HIP|ONEAPI."""
     prefs = bpy.context.preferences.addons['cycles'].preferences
-    prefs.compute_device_type = 'METAL'
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = (d.type == 'METAL')
-    prefs.metalrt = 'ON'
+    want = os.environ.get('CYCLES_DEVICE', '').upper()
+    order = [want] if want else ['METAL', 'OPTIX', 'CUDA', 'HIP', 'ONEAPI']
+    for typ in order:
+        if typ == 'CPU':
+            break
+        try:
+            prefs.compute_device_type = typ
+        except TypeError:
+            continue
+        prefs.get_devices()
+        devs = [d for d in prefs.devices if d.type == typ]
+        if devs:
+            for d in prefs.devices:
+                d.use = (d.type == typ)
+            if typ == 'METAL':
+                prefs.metalrt = 'ON'
+            bpy.context.scene.cycles.device = 'GPU'
+            return typ
+    prefs.compute_device_type = 'NONE'
+    bpy.context.scene.cycles.device = 'CPU'
+    return 'CPU'
 
 
 def reset():
@@ -20,12 +38,12 @@ def reset():
 
 def render_setup(sc, W=1920, H=804, spp=32, pct=100):
     sc.render.engine = 'CYCLES'
-    sc.cycles.device = 'GPU'
+    sc.cycles.device = 'GPU' if gpu() != 'CPU' else 'CPU'
     sc.cycles.samples = spp
     sc.cycles.use_adaptive_sampling = False
     sc.cycles.use_denoising = True
     sc.cycles.denoiser = 'OPENIMAGEDENOISE'
-    sc.cycles.denoising_use_gpu = True
+    sc.cycles.denoising_use_gpu = sc.cycles.device == 'GPU'
     sc.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     sc.cycles.denoising_prefilter = 'ACCURATE'
     sc.cycles.denoising_quality = 'HIGH'

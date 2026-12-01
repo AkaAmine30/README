@@ -20,22 +20,43 @@ WANT = ['Strings/Violin Section/susVib/*.wav', 'Strings/Violin Section/Trem/*_v1
         'README.md']
 
 
+def tree_via_git():
+    """Fallback when api.github.com is unreachable: list the repo with a blobless git clone."""
+    import shutil, subprocess, tempfile
+    d = tempfile.mkdtemp()
+    subprocess.run(['git', 'clone', '-q', '--filter=blob:none', '--no-checkout', '--depth', '1',
+                    'https://github.com/sgossner/VSCO-2-CE', d], check=True)
+    # names only: '-l' (sizes) would make git download every blob of a blobless clone
+    out = subprocess.run(['git', '-C', d, '-c', 'core.quotePath=false', 'ls-tree', '-r', 'HEAD'],
+                         check=True, capture_output=True, text=True).stdout
+    shutil.rmtree(d, ignore_errors=True)
+    tree = []
+    for line in out.splitlines():
+        meta, path = line.split('\t', 1)
+        tree.append({'type': meta.split()[1], 'path': path, 'size': None})
+    return tree
+
+
 def wanted():
-    with urllib.request.urlopen(TREE, timeout=60) as r:
-        tree = json.load(r)['tree']
+    try:
+        with urllib.request.urlopen(TREE, timeout=60) as r:
+            tree = json.load(r)['tree']
+    except Exception as e:
+        print('GitHub API unavailable (%s), listing with git instead' % e)
+        tree = tree_via_git()
     return [x for x in tree if x['type'] == 'blob' and any(fnmatch.fnmatch(x['path'], w) for w in WANT)]
 
 
 def get(x):
     dst = os.path.join('samples', x['path'])
-    if os.path.exists(dst) and os.path.getsize(dst) == x['size']:
+    if os.path.exists(dst) and (os.path.getsize(dst) == x['size'] if x['size'] else os.path.getsize(dst) > 0):
         return 0
     os.makedirs(os.path.dirname(dst) or '.', exist_ok=True)
     err = None
     for _ in range(4):
         try:
             data = urllib.request.urlopen(RAW + urllib.parse.quote(x['path']), timeout=120).read()
-            if len(data) == x['size']:
+            if x['size'] is None or len(data) == x['size']:
                 with open(dst, 'wb') as f:
                     f.write(data)
                 return 1
@@ -48,7 +69,7 @@ def get(x):
 
 if __name__ == '__main__':
     files = wanted()
-    print(len(files), 'files,', round(sum(x['size'] for x in files) / 1e6), 'MB')
+    print(len(files), 'files,', round(sum(x['size'] or 0 for x in files) / 1e6), 'MB (0 = unknown, listed via git)')
     with cf.ThreadPoolExecutor(8) as ex:
         r = list(ex.map(get, files))
     print('new:', r.count(1), ' already there:', r.count(0), ' failed:', r.count(-1))

@@ -4,7 +4,7 @@
 """
 import subprocess, time, os, re, sys, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-B = '/Applications/Blender.app/Contents/MacOS/Blender'
+B = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 OUT = ROOT + '/renders/final'
 os.makedirs(OUT, exist_ok=True)
 BUDGET = 9900.0            # seconds for rendering; leaves >14 min of the 3 h for comp + encode

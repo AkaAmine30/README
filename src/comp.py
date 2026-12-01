@@ -2,7 +2,9 @@
 import numpy as np, cv2, OpenEXR, sys, os, math
 import PyOpenColorIO as ocio
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CFG = ocio.Config.CreateFromFile('/Applications/Blender.app/Contents/Resources/5.1/datafiles/colormanagement/config.ocio')
+import glob, os
+_OCIO = os.environ.get('BLENDER_OCIO') or next(iter(sorted(glob.glob(os.path.join(os.path.dirname(os.path.realpath(os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender'))), '5.1', 'datafiles', 'colormanagement', 'config.ocio')))), '/Applications/Blender.app/Contents/Resources/5.1/datafiles/colormanagement/config.ocio')
+CFG = ocio.Config.CreateFromFile(_OCIO)
 W, H = 1920, 804
 
 
