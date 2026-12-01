@@ -201,8 +201,8 @@ def shot21():
     ck.feet = wk['feet']
     root3 = np.stack([ck.rootx, ck.rooty, ck.rootz], -1)
     # star : loops around the head, then shoots up out of frame
-    ctr = root3 + np.array([0.05, 0, 1.38])
-    p_orb, th = orbit_path(k, ctr, 0.62, 0.50, phase=-0.6, tilt=0.30, zamp=0.08)
+    ctr = root3 + np.array([0.05, 0, 1.55])
+    p_orb, th = orbit_path(k, ctr, 0.95, 0.50, phase=-0.6, tilt=0.22, zamp=0.10)
     up = ease(k, 60, 80)[:, None]
     exitp = ctr + np.array([0.9, -0.3, 2.6])
     pos = smooth(p_orb * (1 - up) + exitp * up, 2)
@@ -337,9 +337,9 @@ def shot22():
 
 # shot 23 : the star, head-first in a snowdrift, pops out and shakes it off
 def shot23():
-    S = np.array([1.45, -3.55])
+    S = np.array([2.0, -5.0])
     gS = float(g0([S[0]], [S[1]])[0])
-    cam0 = np.array([S[0] + 1.35, S[1] - 1.45, gS + 0.36])
+    cam0 = np.array([S[0] + 1.25, S[1] - 1.35, gS + 0.62])
     c = night_base(23, cam0, heading_to(cam0[:2], (0, 0)), half=40, rmin=0.4,
                    mounds=NIGHT_MOUNDS + [(S[0] + 0.15, S[1] + 0.25, 0.55, 0.45, 0.16)])
     k, ck = c.clip, c.ck; K = k.c
@@ -368,14 +368,14 @@ def shot23():
     star_anim(c, pos, rot, glow, np.stack([1 / np.sqrt(st), 1 / np.sqrt(st), st], -1), curl=K((1, 0), (29, 0.5), (34, -0.5), (40, 0.1)),
               swirl=0.8 * shake, droop=K((10, 0), (20, 0.6), (29, 0.6), (33, 0)), e_out=40.0)
     W.build_puff(c.env, k, (stuck[0], stuck[1], gS + 0.08), 6.2, n=13, speed=1.7, amp=0.12, name='Puff2')
-    W.build_burst(c.env, k, (stuck[0], stuck[1], gS + 0.05), 6.0, n=900, speed=2.6, wind=(0.4, -0.3, 0), name='Burst5')
+    W.build_burst(c.env, k, (stuck[0], stuck[1], gS + 0.05), 6.0, n=380, speed=1.8, wind=(0.4, -0.3, 0), name='Burst5')
     W.build_puff(c.env, k, (stuck[0], stuck[1], gS + 0.06), 30.0, n=10, speed=1.3, amp=0.08, name='Puff3')
-    W.build_burst(c.env, k, tuple(pop), 39.0, n=700, speed=2.0, wind=(0, 0, 0.2), name='Burst6')
+    W.build_burst(c.env, k, tuple(pop), 39.0, n=260, speed=1.5, wind=(0, 0, 0.2), name='Burst6')
     # camera : low, on the drift; Pip soft in the back
     cp = cam0 + np.array([0, 0, 0.12]) * sstep(28, 40, k.f)[:, None]
-    tg = smooth(k.v((1, stuck + np.array([0, 0, 0.12])), (30, stuck + np.array([0, 0, 0.14])), (40, pop), (56, pop), (66, pop + np.array([-0.3, 0.4, 0.4]))), 4)
+    tg = smooth(k.v((1, stuck + np.array([0, 0, 0.27])), (30, stuck + np.array([0, 0, 0.27])), (40, pop), (56, pop), (66, pop + np.array([-0.3, 0.4, 0.4]))), 4)
     c.focus_pt = np.array([S[0], S[1], gS + 0.3])
-    camera(c, cp, tg, k.const(42), smooth(pos, 3), k.const(1.6))
+    camera(c, cp, tg, k.const(36), smooth(pos, 3), k.const(1.6))
     night_light(c, cp, pos, 0.55 * glow, key_from=np.array([1.0, -4.0, 3.0]), eye_at=np.array([2.5, -3.0, 4.0]), fill=120, rim=220, atm_start=4.0)
     calm_snow(c, 1500, (S[0], S[1]), 4.5)
     return c
@@ -424,8 +424,8 @@ def shot24():
     boop = tip[ib] + FW * 0.185 + np.array([0, 0, 0.01])
     front = boop + FW * 0.30 + np.array([0, 0, 0.04])
     back_ = boop + FW * 0.46 + np.array([0, 0, 0.12])
-    enter = hp_[0] + LF * 2.2 + FW * 1.3 + np.array([0, 0, 0.9])
-    side = hp_[0] - LF * 0.48 + FW * 0.30 + np.array([0, 0, 0.18])
+    enter = hp_[0] - LF * 1.2 + FW * 2.6 + np.array([0, 0, 1.0])
+    side = front + FW * 0.12 + LF * 0.10 + np.array([0, 0, 0.34])
     p = k.v((1, enter), (14, front + LF * 0.25 + np.array([0, 0, 0.2])), (22, front), (34, front), (b - 4, back_), (b - 0.6, boop), (b + 0.4, boop),
             (b + 7, front + np.array([0, 0, 0.25])), (b + 20, side + np.array([0, 0, 0.12])), (96, side))
     q = smooth(p, 1); wl = np.exp(-((k.f - b) / 1.2) ** 2)[:, None]
