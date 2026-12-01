@@ -463,7 +463,7 @@ def descend_paths(k, n, f0, f1, target, r_end=1.25, z_end=1.55, seed=3, start_al
     rng = np.random.default_rng(seed); P = []
     for i in range(n):
         a0 = rng.random() * 2 * math.pi
-        start = np.array([target[0] + rng.uniform(-9, 9), target[1] + rng.uniform(12, 24), rng.uniform(*start_alt)])
+        start = np.array([target[0] + rng.uniform(-12, 12), target[1] + rng.uniform(25, 40), rng.uniform(*start_alt)])
         ang = a0 + 2 * math.pi * i / n
         end = np.array([target[0] + r_end * math.cos(ang), target[1] + r_end * math.sin(ang), z_end + 0.25 * math.sin(3 * ang)])
         u = np.clip((k.f - f0 - i * 2.0) / (f1 - f0), 0, 1); u = u * u * (3 - 2 * u)
@@ -497,7 +497,7 @@ def shot31():
     rot = np.stack([k.const(0), K((1, 18), (40, 18), (70, -10), (96, 0)) + k.drift(1.5, 0.4, 7), K((1, 10), (60, -20), (96, -30))], -1)
     star_anim(c, pos, rot, glow, None, curl=K((1, -0.15), (50, -0.15), (70, 0.2)), e_out=44.0)
     # shooting star across the sky
-    A = np.array([-38.0, 60.0, 34.0]); B = np.array([22.0, 70.0, 22.0])
+    A = np.array([-30.0, 55.0, 12.5]); B = np.array([18.0, 62.0, 8.0])
     u = np.clip((k.f - 14) / 16, 0, 1)
     sp = A[None] + (B - A)[None] * u[:, None]
     tr = W.build_trail(c.env, 9.0, 0.35, 'Shoot')
@@ -508,10 +508,10 @@ def shot31():
     bake(tr, 'scale', k.bf, np.stack([np.maximum(g_, 0.001)] * 3, -1)); bake(tr, '["amp"]', k.bf, g_)
     # the family comes down
     fam = family(c)
-    P = descend_paths(k, len(fam), 36, 150, np.array([X0[0], X0[1] + 2.5]), r_end=2.2, z_end=4.0, start_alt=(14, 22))
+    P = descend_paths(k, len(fam), 36, 150, np.array([X0[0], X0[1] + 1.5]), r_end=1.8, z_end=2.4, start_alt=(7, 10))
     for i, ((o, lo), p) in enumerate(zip(fam, P)):
         gi = K((1, 0), (34 + i * 2, 0), (44 + i * 2, 1.0)) * (1 + 0.15 * np.sin(k.t * (3 + i * 0.4) + i))
-        anim_obj(c, o, p, np.stack([k.f * (5 + i), k.f * (3 + i * 0.5), k.const(20 * i)], -1), np.full(k.n, 0.55 + 0.06 * (i % 3)), gi, i * 1.7, lo, 3.0)
+        anim_obj(c, o, p, np.stack([k.f * (5 + i), k.f * (3 + i * 0.5), k.const(20 * i)], -1), np.full(k.n, 0.95 + 0.1 * (i % 3)), 1.7 * gi, i * 1.7, lo, 3.0)
     e = smooth(sstep(0, 110, k.f), 8)[:, None]
     cp = cam0 * (1 - e) + np.array([0.30, -9.2, 0.95]) * e
     tg = np.array([0.15, 0, 1.6]) * (1 - e) + np.array([0.15, 0, 3.0]) * e
@@ -554,11 +554,11 @@ def shot32():
     # family drifting across, above & around the face
     fam = family(c, 7)
     rng = np.random.default_rng(32)
-    ctr = hp_[0] + np.array([0, 0, 0.8]) + FW * 0.4
+    ctr = hp_[0] + np.array([0, 0, 0.30]) + FW * 0.9
     for i, (o, lo) in enumerate(fam):
-        r = 1.0 + 0.5 * rng.random(); ph = rng.random() * 6.28; z = 0.3 + 1.2 * rng.random()
+        r = 0.8 + 0.4 * rng.random(); ph = rng.random() * 6.28; z = 0.0 + 0.6 * rng.random()
         th = ph + 0.55 * k.t * (1 if i % 2 else -1)
-        p = ctr + np.stack([r * np.cos(th), r * np.sin(th) * 0.8 + 0.6, z + 0.1 * np.sin(k.t * 1.5 + i) - 0.4 * sstep(1, 72, k.f)], -1)
+        p = ctr + np.stack([r * np.cos(th), r * np.sin(th) * 0.5, z + 0.1 * np.sin(k.t * 1.5 + i) - 0.15 * sstep(1, 72, k.f)], -1)
         anim_obj(c, o, p, np.stack([k.f * (5 + i), k.f * 4, k.const(20 * i)], -1), np.full(k.n, 0.5 + 0.05 * (i % 3)), 1.0 + 0.15 * np.sin(k.t * (3 + i * .4) + i), i * 1.3, lo, 3.2)
     ck.aim_eyes(ctr + np.stack([0.4 * np.sin(k.t * 0.9), 0 * k.t, 0 * k.t], -1), weight=0.8, conv=0.2, maxyaw=12, maxpitch=16)
     e = sstep(-6, 80, k.f)[:, None]
@@ -661,8 +661,8 @@ def shot34():
     follow_through(c)
     ck.bake_all()
     # star + family spiral up into the sky
-    S0 = np.array([0.3, 1.8, 6.2])
-    top = np.array([-6.0, 90.0, 52.0])
+    S0 = np.array([0.3, 2.5, 3.4])
+    top = np.array([-4.0, 70.0, 14.0])
     u = sstep(1, 80, k.f)
     th = 2 * math.pi * 0.8 * u
     pos = S0[None] * (1 - u[:, None]) + top[None] * u[:, None] + np.stack([0.8 * np.cos(th), 0.8 * np.sin(th), 0 * u], -1) * (1 - u[:, None])
@@ -674,10 +674,10 @@ def shot34():
     for i, (o, lo) in enumerate(fam):
         ph = 2 * math.pi * i / len(fam)
         ui = sstep(-4 + i * 2, 70 + i * 2, k.f)
-        tgt = top + np.array([math.cos(ph) * 12, 0, math.sin(ph) * 7 + 3])
-        st0 = np.array([1.6 * math.cos(ph), 0.2 + 1.6 * math.sin(ph), 4.8 + 0.3 * i])
+        tgt = top + np.array([math.cos(ph) * 9, 0, math.sin(ph) * 3 + 1])
+        st0 = np.array([1.6 * math.cos(ph), 1.5 + 1.6 * math.sin(ph), 3.0 + 0.15 * i])
         p_ = st0[None] * (1 - ui[:, None]) + tgt[None] * ui[:, None]
-        anim_obj(c, o, p_, np.stack([k.f * (5 + i), k.f * 4, k.const(20 * i)], -1), 0.55 + 2.0 * ui, 1.1 + 0.6 * ui, i * 1.1, lo, 3.0 * (1 - ui))
+        anim_obj(c, o, p_, np.stack([k.f * (5 + i), k.f * 4, k.const(20 * i)], -1), 0.8 + 4.0 * ui, 1.5 + 1.0 * ui, i * 1.1, lo, 3.0 * (1 - ui))
     e = smooth(sstep(0, 108, k.f), 8)[:, None]
     cp = cam0 * (1 - e) + np.array([0.30, -10.5, 1.35]) * e
     tg = np.array([0.1, 0, 2.0]) * (1 - e) + np.array([0.1, 0, 3.6]) * e
