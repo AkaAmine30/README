@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.."
 export BLENDER=${BLENDER:-/usr/local/bin/blender}
 CLIP=$1; PCT=${2:-67}; SPP=${3:-24}
-case $CLIP in 2) SHOTS="21:84 22:96 23:72 24:96";; 3) SHOTS="31:96 32:72 33:108 34:108";; esac
+case $CLIP in 2) SHOTS="21:84 22:96 23:72 24:96";; 3) SHOTS="31:96 32:72 33:108 34:108";; 4) SHOTS="41:108 42:120 43:108 44:144";; 5) SHOTS="51:120 52:96 53:120 54:144";; esac
 OUT=renders/clip$CLIP; mkdir -p $OUT output; LOG=$OUT/render.log
 {
   echo "START clip $CLIP pct $PCT spp $SPP $(date -u)"

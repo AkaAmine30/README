@@ -246,7 +246,7 @@ class ChickCtl:
         if self.feet is None:
             self.feet = {}
             for sn, sg in (('L', 1), ('R', -1)):
-                h = np.radians(c['heading']); lx, ly = sg * 0.205, -0.06
+                h = np.radians(c['heading']); lx, ly = sg * 0.205 * getattr(self, 'scale', 1.0), -0.06 * getattr(self, 'scale', 1.0)
                 wx = c['rootx'] + lx * np.cos(h) - ly * np.sin(h); wy = c['rooty'] + lx * np.sin(h) + ly * np.cos(h)
                 self.feet[sn] = (np.stack([wx, wy, c['rootz']], -1), c['heading'], k.const(0))
         for sn, sg in (('L', 1), ('R', -1)):
@@ -254,7 +254,8 @@ class ChickCtl:
             h = np.radians(c['heading'])
             d = P - np.stack([c['rootx'], c['rooty'], c['rootz']], -1)
             lx = d[:, 0] * np.cos(h) + d[:, 1] * np.sin(h); ly = -d[:, 0] * np.sin(h) + d[:, 1] * np.cos(h)
-            off = np.stack([lx - sg * 0.205, ly + 0.06, d[:, 2]], -1)
+            sc_ = getattr(self, 'scale', 1.0)       # rig object scale (second, smaller chick)
+            off = np.stack([lx / sc_ - sg * 0.205, ly / sc_ + 0.06, d[:, 2] / sc_], -1)
             self.loc('foot_' + sn, off)
             self.rot('foot_' + sn, pit, 0, yaw - c['heading'])
         sk = self.body.data.shape_keys

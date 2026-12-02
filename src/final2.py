@@ -6,9 +6,15 @@ import comp as C
 import final as Fn
 from concurrent.futures import ProcessPoolExecutor
 
-SHOTS = {2: {21: 84, 22: 96, 23: 72, 24: 96}, 3: {31: 96, 32: 72, 33: 108, 34: 108}}
+SHOTS = {2: {21: 84, 22: 96, 23: 72, 24: 96}, 3: {31: 96, 32: 72, 33: 108, 34: 108},
+         4: {41: 108, 42: 120, 43: 108, 44: 144}, 5: {51: 120, 52: 96, 53: 120, 54: 144}}
 for s in (21, 22, 23, 24): C.GRADE[s] = dict(ev=0.30, sat=1.05, con=1.05, bloom=0.090)
 for s in (31, 32, 33, 34): C.GRADE[s] = dict(ev=0.30, sat=1.06, con=1.05, bloom=0.095)
+for s in (41, 42, 43, 44): C.GRADE[s] = dict(ev=0.30, sat=1.05, con=1.05, bloom=0.090)
+for s in (51, 52, 53, 54): C.GRADE[s] = dict(ev=0.26, sat=1.08, con=1.05, bloom=0.110)
+# clip 4 ends in a white-out (the burst), clip 5 begins from it: overexposure through AgX goes to white
+WHITE_OUT = {44: (118, 142)}
+WHITE_IN = {51: (1, 24)}
 
 _load = C.load
 
@@ -32,8 +38,10 @@ def setup(clip):
 
     def gain(shot, f):
         g = 1.0
-        if shot == first: g *= Fn.ss(0.0, 10, f)
-        if shot == last: g *= 1 - Fn.ss(Fn.LEN[last] - 16, Fn.LEN[last] + 0.5, f)
+        if shot == first and shot not in WHITE_IN: g *= Fn.ss(0.0, 10, f)
+        if shot == last and shot not in WHITE_OUT: g *= 1 - Fn.ss(Fn.LEN[last] - 16, Fn.LEN[last] + 0.5, f)
+        if shot in WHITE_OUT: a, b = WHITE_OUT[shot]; g *= 1 + 120 * Fn.ss(a, b, f) ** 2
+        if shot in WHITE_IN: a, b = WHITE_IN[shot]; g *= 1 + 120 * (1 - Fn.ss(a, b, f)) ** 2
         return float(g)
     Fn.gain = gain
 
@@ -52,6 +60,6 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex:
         for i, r in enumerate(ex.map(job, jobs, chunksize=4)):
             if i % 60 == 0: print('comp', i, '/', len(jobs), '%.0fs' % (time.time() - t0), flush=True)
-    blk = np.zeros((C.H, C.W, 3), np.uint16)
+    blk = np.full((C.H, C.W, 3), 65535 if clip == 4 else 0, np.uint16)
     for k in range(29): cv2.imwrite(f'{od}/f_{Fn.TOTAL + 1 + k:04d}.png', blk)
     print('COMP DONE', len(jobs), '%.0fs' % (time.time() - t0))
