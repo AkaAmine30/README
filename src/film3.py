@@ -392,21 +392,21 @@ def shot41():
 
 # shot 42 : Moka steps out and waddles over, shy. Pip hears, turns: a new face!
 def shot42():
-    cam0 = np.array([2.7, -3.7, 1.06])
+    cam0 = np.array([0.45, -4.6, 1.06])
     c = night_base(42, cam0, heading_to(cam0[:2], (0.5, 0.6)))
     moka_block(c)
     k, ck = c.clip, c.ck; K = k.c
     m = add_moka(c)
     H = 25.0
     stand(c, None, PIP4, H)
-    start = np.array([1.62, 1.90]); end = np.array([0.92, 0.40])
+    start = np.array([1.62, 1.90]); end = np.array([0.85, -0.35])
     Hm = heading_to(start, end); dist = float(np.linalg.norm(end - start))
     wk = walk(k, start, Hm, dist, 24, 7, 8.8, lat=(0.205 * MS, 0.205 * MS), ground=g0, roll=6.0, lift=0.07)
     mroot = np.stack([wk['root'][:, 0], wk['root'][:, 1]], -1)
     # Pip : turns toward the footsteps, surprised, then a smile
     look = K((1, 0), (34, 0), (46, 1), (120, 1))
     yaw = np.clip(yaw_to(PIP4, H, mroot), -75, 75)
-    ck.set(hpitch=K((1, -10), (30, -8), (46, -2), (70, 2), (120, 0)), hyaw=yaw * 0.62 * look, twist=yaw * 0.16 * look, ctwist=yaw * 0.12 * look,
+    ck.set(hpitch=K((1, -10), (30, -8), (46, -2), (70, 2), (120, 0)), hyaw=yaw * 0.55 * look, twist=yaw * 0.14 * look, ctwist=yaw * 0.12 * look,
            hroll=K((1, 6), (40, 2), (60, -6), (90, -8), (120, -6)),
            sit=K((1, 0.10), (50, 0.10), (62, 0.02)), lean=K((1, 1), (48, -2), (60, 1)),
            sad=K((1, 0.7), (40, 0.6), (52, 0.0)), up=K((1, 0.4), (44, 0.5), (50, 1.3), (70, 1.1), (120, 0.8)),
@@ -427,7 +427,7 @@ def shot42():
     mk.set(roll=wk['roll'], twist=wk['twist'], squash=wk['squash'], bob=wk['bob'],
            lean=K((1, 4), (26, 6), (90, 5), (104, 2), (120, 3)),
            hpitch=K((1, 10), (60, 12), (96, 8), (106, -2), (120, 0)) - 0.3 * wk['bob'] * 60,
-           hyaw=myaw * K((1, 0.5), (40, 0.25), (90, 0.3), (104, 0.75)), hroll=-wk['roll'] * 0.5 + K((1, 6), (100, 8), (110, 12), (120, 10)),
+           hyaw=myaw * K((1, 0.5), (40, 0.2), (90, 0.25), (104, 0.42)), hroll=-wk['roll'] * 0.5 + K((1, 6), (100, 8), (110, 12), (120, 10)),
            up=K((1, 0.7), (100, 0.9)), cheek=K((1, 0.2), (104, 0.5)), sad=k.const(0.15),
            lidU=K((1, 46), (104, 52)), lidD=k.const(-42), blink=K((16, 0), (18, 1), (21, 0)) + K((108, 0), (110, 1), (113, 0)),
            abdL=k.const(8), abdR=k.const(8), fwdL=K((1, 24), (120, 26)) + wk['twist'] * 1.2, fwdR=K((1, 24), (120, 26)) - wk['twist'] * 1.2,
@@ -442,12 +442,12 @@ def shot42():
     mk.aim_eyes(head_of(c), weight=K((1, 0.6), (40, 0.3), (90, 0.4), (104, 1.0)), conv=0.4, maxyaw=15, maxpitch=12)
     mid = np.stack([0.5 * (PIP4[0] + mroot[:, 0]), 0.5 * (PIP4[1] + mroot[:, 1]), np.full(k.n, 1.0)], -1)
     e = smooth(sstep(0, 120, k.f), 6)[:, None]
-    cp = cam0 + np.array([-0.30, 0.45, -0.03]) * e
+    cp = cam0 + np.array([0.05, 0.40, -0.03]) * e
     tg = smooth(mid, 10) + np.array([0, 0, 0.05])
     c.focus_pt = np.array([0.2, 0.6, 1.0])
     camera(c, cp, tg, k.const(32), smooth(mid, 6), k.const(2.6))
     hide_star(c)
-    night_light(c, cp, np.tile(np.array([0.0, 3.0, 2.0]), (k.n, 1)), k.const(0.0), key_from=np.array([1.0, -5.5, 4.2]), eye_at=np.array([2.5, -4.5, 4.0]), aur=k.const(0.9))
+    night_light(c, cp, np.tile(np.array([0.0, 3.0, 2.0]), (k.n, 1)), k.const(0.0), key_from=np.array([1.0, -5.5, 4.2]), eye_at=np.array([0.5, -5.5, 4.0]), aur=k.const(0.9))
     calm_snow(c, 1500, (0, 0), 5.5)
     return c
 
