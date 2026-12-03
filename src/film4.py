@@ -594,8 +594,8 @@ def shot74():
     stand(c, None, P6, HP); stand(c, m, M6, HM)
     fire = campfire(c); CP.animate_fire(c, fire, k.const(1.0), flare=0.6 * np.exp(-((k.f - FW) / 6) ** 2))
     # comet : all lights converge into a head that streaks to the right (+x), the rest trail behind it
-    head = k.v((1, np.array([0.0, 2.0, 4.0])), (20, np.array([-1.5, 2.6, 4.6])), (44, np.array([0.5, 3.4, 5.0])), (FW - 4, np.array([5.5, 4.5, 4.2])),
-               (FW + 20, np.array([12.0, 6.5, 2.6])), (120, np.array([16.0, 8.0, 1.8])))
+    head = k.v((1, np.array([0.0, 2.0, 3.4])), (20, np.array([-1.5, 2.6, 3.9])), (44, np.array([0.5, 3.4, 4.2])), (FW - 4, np.array([5.5, 5.5, 3.6])),
+               (FW + 20, np.array([12.0, 8.0, 2.6])), (120, np.array([16.0, 9.0, 1.8])))
     head = smooth(head, 4)
     fam = family(c, 10)
     trail = []
@@ -613,7 +613,7 @@ def shot74():
     for j in range(9):
         f_ = 24 + j * 6
         FY.sparkle_burst(c, head[int(f_) - 1], f_, n=110, speed=0.25, seed=740 + j, name=f'SparkTrail{j}', strength=11.0, life=2.6, grav=0.06, size=(0.006, 0.016))
-    fwp = [np.array([-2.5, 9.0, 6.2]), np.array([3.0, 10.0, 7.0]), np.array([0.2, 11.0, 8.0])]
+    fwp = [np.array([-5.0, 12.0, 4.6]), np.array([5.0, 12.0, 5.0]), np.array([0.5, 13.0, 6.0])]
     for j, p_ in enumerate(fwp):
         FY.sparkle_burst(c, p_, FW + 6 * j, n=1500, speed=3.0, seed=750 + j, name=f'Firework{j}', strength=16.0, life=2.8, grav=0.5, size=(0.010, 0.026))
     pls = planets(c, k)
@@ -649,10 +649,10 @@ def shot74():
         ckx.aim_eyes(head * (1 - w) + other * w, weight=1.0, conv=0.35, maxyaw=15, maxpitch=17)
     e = smooth(sstep(-6, 124, k.f), 6)[:, None]
     cp = cam0 + np.array([0.0, 0.5, 0.25]) * e
-    tg = np.array([0.6, 1.5, 2.3]) * (1 - e) + np.array([0.0, 1.0, 1.25]) * e
+    tg = np.array([0.6, 1.5, 3.2]) * (1 - e) + np.array([0.3, 1.0, 1.9]) * e
     mid = (hp_ + hm_) / 2
     c.focus_pt = mid[0]
-    camera(c, cp, tg, 22 * (1 - e[:, 0]) + 32 * e[:, 0], mid, k.const(3.0))
+    camera(c, cp, tg, 20 * (1 - e[:, 0]) + 28 * e[:, 0], mid, k.const(3.0))
     warm_light(c, cp, pos, 0.5 * sfade, key_from=np.array([1.5, -5.0, 3.0]), eye_at=np.array([0.3, -4.0, 1.8]), fill=120, aur=K((1, 1.3), (120, 1.0)))
     fairy_motes(c, (0, 1), 5.5, 400)
     return c
@@ -670,7 +670,7 @@ def shot81():
     seated_pair(c, m, sitv)
     fire = campfire(c); CP.animate_fire(c, fire, k.const(0.32), ember_glow=1.2, spark_n=40)
     ARRV = 44.0
-    hov = np.array([0.0, 0.25, 1.30])
+    hov = np.array([0.0, 0.55, 1.70])
     u = sstep(6, ARRV, k.f)[:, None]
     top = np.array([0.4, 1.5, 4.4])
     pos = top * (1 - u) + hov * u + np.stack([0.06 * np.sin(k.t * 2.2), 0 * k.t, 0.05 * np.sin(k.t * 3.1)], -1)
@@ -680,9 +680,9 @@ def shot81():
     star_anim(c, pos, np.stack([k.const(-80), k.f * 3, k.const(0)], -1), glow, np.tile(np.array([1.25] * 3), (k.n, 1)), e_out=40.0)
     WP, WM = 50.0, 62.0             # Pip wakes, nudges ; Moka wakes
     sleepy = lambda w: K((1, 1), (w - 2, 1), (w + 6, 0))
-    ck.set(roll=K((1, 6), (WM - 8, 6), (WM - 4, 11), (WM, 4), (UP, 2)), lean=K((1, 6), (WP, 6), (WP + 8, -2), (UP, 2), (UP + 10, 6), (UP + 18, 0), (108, 0)),
-           hroll=K((1, 14), (WP, 14), (WP + 8, 4), (WM - 6, 12), (WM, 6), (108, 4)), hpitch=K((1, 14), (WP, 12), (WP + 6, -10), (WM - 6, 0), (WM, -6), (108, -8)),
-           hyaw=K((1, 6), (WP + 8, 6), (WM - 8, 30), (WM + 2, 20), (UP, 6), (108, 10)),
+    ck.set(roll=K((1, 4), (WM - 8, 4), (WM - 4, 7), (WM, 3), (UP, 2)), lean=K((1, 6), (WP, 6), (WP + 8, -2), (UP, 2), (UP + 10, 6), (UP + 18, 0), (108, 0)),
+           hroll=K((1, 8), (WP, 8), (WP + 8, 3), (WM - 6, 7), (WM, 4), (108, 3)), hpitch=K((1, 14), (WP, 12), (WP + 6, -10), (WM - 6, 0), (WM, -6), (108, -8)),
+           hyaw=K((1, 6), (WP + 8, 6), (WM - 8, 22), (WM + 2, 16), (UP, 6), (108, 10)),
            up=K((1, 0.3), (WP, 0.4), (WP + 6, 1.3), (108, 1.1)), cheek=K((1, 0.6), (WP + 10, 1.0), (108, 0.9)), jaw=K((1, 3), (WP + 6, 10), (108, 9)),
            lidU=K((1, 22), (WP - 2, 24), (WP + 6, 58), (108, 56)), lidD=K((1, -30), (WP + 6, -48)),
            blink=K((WP + 1, 0), (WP + 3, 1), (WP + 6, 0)) + K((90, 0), (92, 1), (95, 0)),
@@ -691,8 +691,8 @@ def shot81():
     curls(ck, k, 1.0)
     breathing(c, 0.45, 0.4); follow_through(c); ck.bake_all()
     mk = m.ck
-    mk.set(roll=K((1, -12), (WM, -12), (WM + 8, -4), (UP, -2)), lean=K((1, 6), (WM, 6), (WM + 8, 0), (UP + 4, 2), (UP + 14, 6), (UP + 22, 0), (108, 0)),
-           hroll=K((1, -18), (WM, -18), (WM + 8, -6), (108, -6)), hpitch=K((1, 16), (WM, 16), (WM + 8, -6), (108, -8)), hyaw=K((1, -8), (WM + 6, -8), (WM + 14, -24), (UP + 2, -10), (108, 0)),
+    mk.set(roll=K((1, -8), (WM, -8), (WM + 8, -3), (UP, -2)), lean=K((1, 6), (WM, 6), (WM + 8, 0), (UP + 4, 2), (UP + 14, 6), (UP + 22, 0), (108, 0)),
+           hroll=K((1, -11), (WM, -11), (WM + 8, -5), (108, -5)), hpitch=K((1, 16), (WM, 16), (WM + 8, -6), (108, -8)), hyaw=K((1, -8), (WM + 6, -8), (WM + 14, -24), (UP + 2, -10), (108, 0)),
            up=K((1, 0.2), (WM, 0.2), (WM + 8, 1.2), (108, 1.0)), cheek=K((1, 0.7), (WM + 10, 1.0)), jaw=K((1, 2), (WM + 4, 4), (WM + 10, 9), (108, 8)),
            lidU=K((1, 8), (WM, 8), (WM + 8, 56), (108, 56)), lidD=K((1, -20), (WM + 8, -46)),
            blink=K((1, 1), (WM, 1), (WM + 4, 0)) + K((WM + 10, 0), (WM + 12, 1), (WM + 15, 0)),
@@ -709,9 +709,9 @@ def shot81():
     mid = (hp_ + hm_) / 2
     e = smooth(sstep(-4, 112, k.f), 6)[:, None]
     cp = cam0 + np.array([0.05, 0.3, 0.12]) * e
-    tg = smooth(mid, 10) * np.array([1, 1, 0]) + np.array([0.1, 0, 0.92]) + np.array([0, 0, 0.15]) * e
+    tg = smooth(mid, 10) * np.array([1, 1, 0]) + np.array([0.1, 0, 1.06]) + np.array([0, 0, 0.12]) * e
     c.focus_pt = mid[0]
-    camera(c, cp, tg, k.const(33), mid, k.const(2.4))
+    camera(c, cp, tg, k.const(31), mid, k.const(2.4))
     warm_light(c, cp, pos, 0.5 * glow, key_from=np.array([1.5, -5.0, 3.0]), eye_at=np.array([0.3, -4.0, 2.0]), fill=90, aur=k.const(0.9), cry=k.const(0.55), flg=k.const(0.55))
     fairy_motes(c, (0, 1), 5.0, 300)
     return c
@@ -750,7 +750,7 @@ def shot82():
         breathing(view(c, who), 0.9, 0.25); follow_through(view(c, who)); ckx.bake_all()
     flippers_ok(c, None, 0.02, 2); flippers_ok(c, m, 0.02, 2)
     mid = (wp['root'] + wm['root']) / 2
-    pos = np.column_stack([mid, np.zeros(k.n)]) + np.array([1.25, -0.75, 1.45]) + np.stack([0.08 * np.sin(k.t * 2.1), 0.10 * np.cos(k.t * 1.7), 0.06 * np.sin(k.t * 3.3)], -1)
+    pos = np.column_stack([mid, np.zeros(k.n)]) + np.array([0.5, 0.05, 1.80]) + np.stack([0.06 * np.sin(k.t * 2.1), 0.10 * np.cos(k.t * 1.7), 0.05 * np.sin(k.t * 3.3)], -1)
     glow = 1.5 * (1 + 0.12 * np.sin(k.t * 4))
     star_anim(c, pos, np.stack([k.const(-80), k.f * 3, k.const(0)], -1), glow, np.tile(np.array([1.2] * 3), (k.n, 1)), e_out=40.0)
     cx = mid[:, 0]
@@ -769,7 +769,7 @@ IG83 = (0.9, 7.6)
 
 
 def shot83():
-    cam0 = np.array([0.15, -3.7, 0.82])
+    cam0 = np.array([0.2, -3.6, 2.8])
     c = night_base(83, cam0, 180, half=40)
     k, ck = c.clip, c.ck; K = k.c
     m = add_moka(c)
@@ -813,22 +813,23 @@ def shot83():
         lo = bpy.data.objects.new(f'CryL{i}', l); c.env.objects.link(lo); lo.location = tuple(p_)
         bake(l, 'energy', k.bf, K((1, 60), (120, 30)))
     e = smooth(sstep(-4, 124, k.f), 6)[:, None]
-    cp = cam0 * (1 - e) + np.array([0.25, -2.4, 1.55]) * e
-    tg = np.array([0.3, 3.0, 1.0]) * (1 - e) + np.array([0.6, 6.0, 1.05]) * e
-    c.focus_pt = np.array([0.0, 1.0, 1.0])
-    camera(c, cp, tg, K((1, 28), (120, 30)), np.column_stack([mid, np.full(k.n, 1.0)]), k.const(4.0))
+    cpa, cpb = np.array([0.2, -3.6, 2.8]), np.array([0.25, -3.9, 3.05])
+    cp = cpa * (1 - e) + cpb * e
+    tg = np.array([0.6, 7.6, 0.9]) * (1 - e) + np.array([0.75, 7.6, 0.85]) * e
+    c.focus_pt = np.array([0.4, 3.5, 1.0])
+    camera(c, cp, tg, K((1, 30), (120, 32)), np.column_stack([mid, np.full(k.n, 1.0)]), k.const(5.6))
     night_light(c, cp, pos, 0.5 * glow, key_from=np.array([1.5, -5.0, 3.4]), fill=170, aur=K((1, 1.0), (120, 1.3)))
     calm_snow(c, 1300, (0, 1.5), 5.5)
     return c
 
 
 # shot 84 : home. Snuggled in front of the igloo, the star between them like an egg; their eyes close. Lub-dub. Goodnight.
-IG84 = (0.0, 2.95)
+IG84 = (1.8, 3.0)
 BEATS84 = [(74, 1.0), (86, 0.8)]
 
 
 def shot84():
-    cam0 = np.array([0.05, -2.25, 0.78])
+    cam0 = np.array([0.1, -3.55, 0.95])
     c = night_base(84, cam0, 180, half=40)
     k, ck = c.clip, c.ck; K = k.c
     m = add_moka(c)
@@ -839,8 +840,8 @@ def shot84():
     SL = 40.0
     for who, ckx, sg in ((None, ck, 1), (m, m.ck, -1)):
         shut = K((1, 0), (SL + (0 if who is not None else 10), 0), (SL + 14 + (0 if who is not None else 10), 1), (132, 1))
-        ckx.set(roll=(7 if who is None else -13) * K((1, 0.6), (30, 1.0)), lean=K((1, 3), (SL, 4), (132, 7)),
-                hroll=K((1, 10 * sg), (SL, 14 * sg), (132, 20 * sg)), hpitch=K((1, 6), (SL, 8), (SL + 20, 16), (132, 18)),
+        ckx.set(roll=(4 if who is None else -7) * K((1, 0.6), (30, 1.0)), lean=K((1, 3), (SL, 4), (132, 7)),
+                hroll=K((1, 6 * sg), (SL, 9 * sg), (132, 12 * sg)), hpitch=K((1, 6), (SL, 8), (SL + 20, 16), (132, 18)),
                 hyaw=k.const(-6 * sg), up=K((1, 0.8), (SL + 20, 0.3)), cheek=K((1, 0.9), (132, 1.0)), jaw=K((1, 6), (SL + 20, 3), (132, 2)),
                 lidU=K((1, 50), (SL, 40)), lidD=K((1, -44), (SL, -38)),
                 blink=np.maximum(shut, K((14 + 6 * sg, 0), (16 + 6 * sg, 1), (19 + 6 * sg, 0))),
@@ -851,7 +852,7 @@ def shot84():
     flippers_ok(c, None, 0.02, 2); flippers_ok(c, m, 0.02, 2)
     hp_, hm_ = head_of(c), head_of(c, m)
     for ckx, w0 in ((ck, 50), (m.ck, 40)):
-        ckx.aim_eyes(np.tile(np.array([0.0, -0.40, 0.25]), (k.n, 1)), weight=1.0, conv=0.5, maxyaw=15, maxpitch=17)
+        ckx.aim_eyes(np.tile(np.array([0.0, -0.40, 0.25]), (k.n, 1)), weight=1.0, conv=0.2, maxyaw=12, maxpitch=17)
     spot = np.array([0.0, -0.42, gz_((0.0, -0.42)) + 0.22])
     pos = np.tile(spot, (k.n, 1)) + np.stack([0 * k.t, 0 * k.t, 0.01 * np.sin(k.t * 1.5)], -1)
     glow = K((1, 1.2), (60, 1.0), (132, 0.9)) * (1 + 1.5 * beat)
@@ -861,17 +862,21 @@ def shot84():
         FY.sparkle_burst(c, spot + np.array([0, 0, 0.1]), f_, n=140, speed=0.5, seed=840 + j, name=f'SparkB{j}', strength=10.0, life=1.4, grav=-0.05)
     # the family keeps watch: a small heart of stars high above the igloo
     fam = family(c, 10)
-    hp = heart_pts(11, 1.3, 1.2)
+    hp = heart_pts(11, 2.4, 2.2)
     for j, (o, lo) in enumerate(fam):
-        p = hp[j + 1] - HC + np.array([0.3, 9.0, 6.0])
-        anim_obj(c, o, np.tile(p, (k.n, 1)), np.stack([k.f * 2, k.f, k.const(20 * j)], -1), np.full(k.n, 1.3), (1.2 + 0.3 * np.sin(k.t * (2 + j * .3) + j)) * (1 + 0.6 * beat), j * 1.3, lo, 3.0)
+        p = hp[j + 1] - HC + np.array([0.3, 9.0, 4.6])
+        anim_obj(c, o, np.tile(p, (k.n, 1)), np.stack([k.f * 2, k.f, k.const(20 * j)], -1), np.full(k.n, 2.0), (1.2 + 0.3 * np.sin(k.t * (2 + j * .3) + j)) * (1 + 0.6 * beat), j * 1.3, lo, 3.0)
     bake(homel.data, 'energy', k.bf, 80 * (1 + 0.05 * np.sin(k.t * 3.0)))
+    dl = bpy.data.lights.new('DoorSpill', 'POINT'); dl.color = (1.0, 0.62, 0.30); dl.shadow_soft_size = 0.25
+    dlo = bpy.data.objects.new('DoorSpill', dl); c.env.objects.link(dlo)
+    dlo.location = tuple(np.array(doorpt) + np.array([0.0, -0.35, 0.30]))
+    bake(dl, 'energy', k.bf, 45 * (1 + 0.06 * np.sin(k.t * 2.3)))
     mid = (hp_ + hm_) / 2
     e = smooth(sstep(20, 132, k.f), 8)[:, None]
     cp = cam0 * (1 - e) + np.array([0.9, -8.6, 3.3]) * e
-    tg = (mid * np.array([1, 1, 0]) + np.array([0, 0, 0.80])) * (1 - e) + np.array([0.0, 2.6, 1.65]) * e
+    tg = (mid * np.array([1, 1, 0]) + np.array([0, 0, 0.80])) * (1 - e) + np.array([0.4, 2.6, 1.65]) * e
     c.focus_pt = mid[0]
-    camera(c, cp, tg, 40 * (1 - e[:, 0]) + 26 * e[:, 0], np.tile(np.array([0.0, 0.0, 0.8]), (k.n, 1)), K((1, 2.4), (132, 5.0)))
+    camera(c, cp, tg, 33 * (1 - e[:, 0]) + 26 * e[:, 0], np.tile(np.array([0.0, 0.0, 0.8]), (k.n, 1)), K((1, 2.4), (132, 5.0)))
     night_light(c, cp, pos, 0.45 * glow, key_from=np.array([1.5, -5.0, 3.0]), eye_at=np.array([0.3, -4.0, 2.0]), fill=120, aur=K((1, 1.0), (132, 1.4)))
     calm_snow(c, 1100, (0, 0), 6.5)
     return c
