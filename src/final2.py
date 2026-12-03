@@ -7,11 +7,15 @@ import final as Fn
 from concurrent.futures import ProcessPoolExecutor
 
 SHOTS = {2: {21: 84, 22: 96, 23: 72, 24: 96}, 3: {31: 96, 32: 72, 33: 108, 34: 108},
-         4: {41: 108, 42: 120, 43: 108, 44: 144}, 5: {51: 120, 52: 96, 53: 120, 54: 144}}
+         4: {41: 108, 42: 120, 43: 108, 44: 144}, 5: {51: 120, 52: 96, 53: 120, 54: 144},
+         6: {61: 120, 62: 120, 63: 108, 64: 132}, 7: {71: 120, 72: 132, 73: 108, 74: 120},
+         8: {81: 108, 82: 120, 83: 120, 84: 132}}
 for s in (21, 22, 23, 24): C.GRADE[s] = dict(ev=0.30, sat=1.05, con=1.05, bloom=0.090)
 for s in (31, 32, 33, 34): C.GRADE[s] = dict(ev=0.30, sat=1.06, con=1.05, bloom=0.095)
 for s in (41, 42, 43, 44): C.GRADE[s] = dict(ev=0.30, sat=1.05, con=1.05, bloom=0.090)
 for s in (51, 52, 53, 54): C.GRADE[s] = dict(ev=0.26, sat=1.08, con=1.05, bloom=0.110)
+for s in (61, 62, 63, 64, 71, 72, 73, 74, 81, 82): C.GRADE[s] = dict(ev=0.26, sat=1.08, con=1.05, bloom=0.110)
+for s in (83, 84): C.GRADE[s] = dict(ev=0.30, sat=1.06, con=1.05, bloom=0.100)
 # clip 4 ends in a white-out (the burst), clip 5 begins from it: overexposure through AgX goes to white
 WHITE_OUT = {44: (118, 142)}
 WHITE_IN = {51: (1, 24)}

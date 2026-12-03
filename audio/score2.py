@@ -12,7 +12,9 @@ from pedalboard import Pedalboard, Compressor, HighpassFilter, PeakFilter, HighS
 CLIP = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 FPS = 24.0
 LENS = {2: [(21, 84), (22, 96), (23, 72), (24, 96)], 3: [(31, 96), (32, 72), (33, 108), (34, 108)],
-        4: [(41, 108), (42, 120), (43, 108), (44, 144)], 5: [(51, 120), (52, 96), (53, 120), (54, 144)]}[CLIP]
+        4: [(41, 108), (42, 120), (43, 108), (44, 144)], 5: [(51, 120), (52, 96), (53, 120), (54, 144)],
+        6: [(61, 120), (62, 120), (63, 108), (64, 132)], 7: [(71, 120), (72, 132), (73, 108), (74, 120)],
+        8: [(81, 108), (82, 120), (83, 120), (84, 132)]}[CLIP]
 START = {}; _t = 0
 for s_, n_ in LENS: START[s_] = _t / FPS; _t += n_
 FILM = _t / FPS
@@ -380,6 +382,220 @@ def clip5():
     return dict()
 
 
+# ================================================================= CLIPS 6-8 helpers
+def crackle(t0, t1, lvl=1.0, seed=0, rate=9.0):
+    """campfire: soft roar + random wood-less 'crystal' crackles"""
+    i0, i1 = int(max(t0, 0) * SR), int(min(t1, DUR) * SR); n = i1 - i0
+    if n <= 0: return
+    r = np.random.default_rng(seed)
+    e = np.clip(np.arange(n) / (0.4 * SR), 0, 1) * np.clip((n - np.arange(n)) / (0.4 * SR), 0, 1)
+    for ch in (0, 1):
+        roar = bp(noise(n, 900 + seed + ch), 120, 900) * slow(n, 1.6, 910 + seed + ch, 0.5, 1.0) * 0.20
+        SF['fx'][i0:i1, ch] += roar * e * lvl
+    k = int((t1 - t0) * rate)
+    for j in range(k):
+        tj = t0 + r.random() * (t1 - t0)
+        m = int(SR * (0.004 + 0.012 * r.random())); tt = np.arange(m) / SR
+        y = bp(noise(m, 2000 + seed * 100 + j), 1200, 7000) * np.exp(-tt * (300 + 500 * r.random()))
+        place(SF['fx'], np.stack([y, y], 1) * lvl * (0.05 + 0.12 * r.random() ** 2), tj, r.random() * 0.6 - 0.3)
+
+
+def yawn(t, f=1500, g=0.34, pan=0.0, moka=False):
+    fn = mpeep if moka else peep
+    fn(t, f, f * 1.25, f * 0.72, 0.75, g, pan, 0.015, 0.10)
+
+
+def coo(t, moka=False, g=0.30, pan=0.0):
+    fn = mpeep if moka else peep
+    fn(t, 1700, 1950, 1800, 0.20, g, pan, 0.02, 0.02)
+
+
+# ================================================================= CLIP 6 : THE CAMPFIRE
+def clip6():
+    s61, s62, s63, s64 = (START[i] for i in (61, 62, 63, 64))
+    IGN = T(61, 80)
+    # --- 61 : footsteps on harp, the firefly's flute; the dive; the fire takes: a warm swell
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3'], -0.05, 2.0, 0.38, 0.5, 0.4, [0.8, 1.0, 0.9])
+    chord(['G2', 'D3', 'G3', 'B3', 'D4'], 1.95, IGN - 1.95, 0.36, 0.3, 0.3)
+    for i, t in enumerate(wsteps(61, 4, 7, 9.0)): hp(('D4', 'F#4', 'A4', 'F#4')[i % 4], t, 0.26, 0.5); crunch(t, 0.18, -0.2, 700 + i, 0.09)
+    for i, t in enumerate(wsteps(61, 7, 7, 9.2)): hp(('A4', 'D5', 'B4', 'D5')[i % 4], t, 0.20, 0.5); crunch(t, 0.15, 0.2, 720 + i, 0.09)
+    for n, t, d in (('F#5', 0.3, 0.14), ('A5', 0.46, 0.14), ('B5', 0.62, 0.3), ('A5', 1.2, 0.14), ('D6', 1.36, 0.4), ('B5', 2.0, 0.14), ('A5', 2.16, 0.5)):
+        place(BUS['wood'], flute.note(midi(n), d, 0.40, 0.02, 0.10), s61 + t, 0.1)
+    whoosh(IGN - 0.35, IGN + 0.1, 0.35, 0.3, 0.0, 1500, 7000, 610, 0.85)
+    for i, n in enumerate(('A6', 'F#6', 'D6', 'A5')): gl(n, IGN - 0.30 + 0.06 * i, 0.20, 1.0)
+    whoosh(IGN, IGN + 1.4, 0.55, 0.0, 0.0, 200, 2500, 620, 0.12)        # fwoomph
+    plop(IGN, 0.5, 55)
+    sparkle(IGN + 0.05, 16, 0.010, 2200, 120, 0.05)
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3', 'D4', 'F#4'], IGN, s62 - IGN + 0.4, 0.62, 0.15, 0.4, [1.1, 1.0, 0.8], True)
+    ens(hornF, 'brass', 'horn', 'A3', IGN + 0.05, 1.4, 0.45, 0.2, 0.6, None, 2)
+    peep(T(61, 100), 1800, 2500, 2600, 0.26, 0.40, -0.2, 0.01); mpeep(T(61, 104), 1800, 2500, 2600, 0.26, 0.36, 0.25, 0.01)
+    crackle(IGN, DUR, 1.0, 1)
+    # --- 62 : warm hands. A cello lullaby; Moka shivers ("brrr"), Pip leans in. Contented coos.
+    prog = [(['D2', 'A2', 'D3', 'F#3'], 0.0), (['B1', 'F#2', 'B2', 'D3'], 1.25), (['G1', 'D2', 'G2', 'B2'], 2.5), (['A1', 'E2', 'A2', 'C#3', 'E3'], 3.75)]
+    for nn, t in prog: chord(nn, s62 + t - 0.05, 1.35, 0.42, 0.3, 0.4, [0.9, 1.0, 0.9])
+    for n, t, d in (('F#3', 0.2, 0.9), ('A3', 1.1, 0.4), ('B3', 1.5, 0.9), ('D4', 2.6, 0.9), ('C#4', 3.6, 0.4), ('A3', 4.0, 0.9)):
+        ens(cello, 'low', 'cello', n, s62 + t, d + 0.1, 0.50, 0.15, 0.4, [0.8, 1.0, 0.9], 2)
+    mpeep(T(62, 42), 1500, 1450, 1400, 0.45, 0.28, 0.25, 0.06, 0.10)       # brrr
+    for j in range(5): mpeep(T(62, 48) + 0.11 * j, 1600, 1550, 1500, 0.06, 0.18, 0.25, 0.0, 0.08)
+    peep(T(62, 52), 1700, 2100, 2000, 0.14, 0.34, -0.2)                     # "hm?"
+    rustle(T(62, 60), 0.6, 0.22, 0.0, 150)
+    coo(T(62, 84), True, 0.30, 0.25); coo(T(62, 90), False, 0.30, -0.2)
+    # --- 63 : the faces in the firelight, a tender flute; the swirl of sparks rises: glissando to the sky
+    chord(['G2', 'D3', 'G3', 'B3', 'D4'], s63 - 0.05, T(63, 34) - s63 + 0.1, 0.44, 0.3, 0.3)
+    for n, t, d in (('B4', 0.1, 0.5), ('A4', 0.6, 0.25), ('B4', 0.85, 0.25), ('D5', 1.1, 0.8)):
+        place(BUS['wood'], flute.note(midi(n), d, 0.40, 0.06, 0.2), s63 + t, S.PAN['flute'])
+    SW = T(63, 34)
+    for i, n in enumerate(('D5', 'E5', 'F#5', 'A5', 'B5', 'D6', 'E6', 'F#6', 'A6', 'B6', 'D7')): gl(n, SW + 0.16 * i, 0.13, 1.4)
+    sparkle(SW, 18, 0.009, 2400, 120, 0.12)
+    chord(['D2', 'A2', 'D3', 'E3', 'F#3', 'A3', 'E4'], SW, s64 - SW + 0.3, 0.50, 0.6, 0.4, [0.7, 1.0, 1.2])
+    ens(vtrem, 'str', 'violin', 'A5', SW + 0.4, s64 - SW, 0.26, 1.0, 0.2, [0.2, 0.8, 1.3])
+    peep(T(63, 70), 1800, 2500, 2700, 0.26, 0.36, -0.2, 0.01); mpeep(T(63, 74), 1800, 2500, 2700, 0.26, 0.32, 0.25, 0.01)
+    # --- 64 : the stars answer: a slow circling harp, the family's motif; Pip's star flies over and joins: chime
+    fam = ['E5', 'F#5', 'A5', 'B5', 'A5', 'F#5', 'E5', 'D5']
+    for i, n in enumerate(fam): gl(n, s64 + 0.4 + 0.35 * i, 0.13, 1.4)
+    ring = ['D4', 'F#4', 'A4', 'D5', 'F#5', 'A5', 'F#5', 'D5']
+    t = s64 + 1.0; i = 0
+    while t < FILM - 0.3:
+        hp(ring[i % 8], t, 0.24, 0.6); i += 1; t += 0.33
+    chord(['B1', 'F#2', 'B2', 'D3', 'F#3'], s64 - 0.05, 2.0, 0.44, 0.4, 0.3)
+    chord(['G1', 'D2', 'G2', 'B2', 'D3', 'G3'], s64 + 1.95, 1.4, 0.46, 0.3, 0.3)
+    J = T(64, 114)
+    whoosh(T(64, 60), J, 0.30, 0.6, -0.1, 1500, 8000, 640, 0.8)
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3', 'D4', 'F#4'], J - 0.05, DUR - J, 0.62, 0.1, 1.0, [1.1, 1.0, 0.7], True)
+    for i, n in enumerate(('D7', 'A6', 'F#6', 'D6', 'A5')): gl(n, J + 0.05 * i, 0.22, 1.6)
+    ens(violinF, 'str', 'violin', 'F#5', J, 1.0, 0.55, 0.1, 0.6, [0.9, 1.0, 0.9], 3)
+    peep(T(64, 100), 2000, 2700, 2800, 0.24, 0.36, -0.2, 0.01)
+    shimmer([(0, 0.25), (IGN, 0.3), (s62, 0.15), (SW, 0.6), (s64, 0.5), (J, 0.9), (DUR, 0.6)])
+    S.swell_pts = [(IGN, 1.2, 0.12), (J, 2.4, 0.16)]
+    calm_wind(0.12)
+    return dict()
+
+
+# ================================================================= CLIP 7 : THE LIGHT SHOW
+def clip7():
+    s71, s72, s73, s74 = (START[i] for i in (71, 72, 73, 74))
+    crackle(0, DUR, 0.8, 7)
+    # --- 71 : the stars move into place; each line of the heart rings a note; lub-dub
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3'], -0.05, 1.9, 0.44, 0.3, 0.3)
+    for i in range(10): gl(('D5', 'F#5', 'A5', 'B5', 'D6', 'B5', 'A5', 'F#5', 'E5', 'D5')[i], s71 + 0.1 + 0.13 * i, 0.12, 1.2)
+    chord(['B1', 'F#2', 'B2', 'D3', 'F#3', 'A3'], s71 + 1.85, T(71, 88) - s71 - 1.85, 0.44, 0.3, 0.3)
+    hn = ['D5', 'E5', 'F#5', 'G5', 'A5', 'B5', 'C#6', 'D6', 'E6', 'F#6', 'A6']
+    for j in range(11): gl(hn[j], T(71, 44 + j * 3.2), 0.16, 1.4); hp(hn[j], T(71, 44 + j * 3.2), 0.18, 0.8)
+    for f_ in (88, 100):
+        heartbeat(T(71, f_), 0.36); gl('A6', T(71, f_), 0.24, 1.6)
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3', 'D4', 'F#4'], T(71, 88) - 0.05, s72 - T(71, 88) + 0.4, 0.62, 0.1, 0.4, [1.0, 1.0, 0.8], True)
+    ens(violinF, 'str', 'violin', 'F#5', T(71, 88), 1.0, 0.55, 0.1, 0.5, [0.9, 1.0, 0.9], 3)
+    ens(violinF, 'str', 'violin', 'A5', T(71, 100), 0.9, 0.50, 0.1, 0.5, [0.9, 1.0, 0.9], 3)
+    mpeep(T(71, 72), 2100, 2500, 2400, 0.12, 0.34, 0.25); peep(T(71, 80), 2100, 2500, 2400, 0.12, 0.34, -0.2)
+    for i in range(6):
+        f = 2300 + 240 * (i % 3) + 60 * i
+        (peep if i % 2 == 0 else mpeep)(T(71, 92) + 0.15 * i, f, f * 1.28, f * 1.08, 0.08, 0.40 - 0.02 * i, (-0.2 if i % 2 == 0 else 0.25))
+    # --- 72 : planets bloom from the fire (bloops), a music-box orbit; BOOP!
+    for i in range(4):
+        tb = T(72, 6 + 6 * i)
+        plop(tb, 0.35, (70, 85, 60, 100)[i]); gl(('A5', 'C#6', 'E6', 'A6')[i], tb + 0.05, 0.16, 1.2)
+    box = ['A4', 'C#5', 'E5', 'A5', 'B5', 'A5', 'E5', 'C#5']
+    t = T(72, 30); i = 0
+    while t < s73 - 0.1:
+        gl(box[i % 8], t, 0.13, 0.9); i += 1; t += 0.25
+    chord(['A1', 'E2', 'A2', 'C#3', 'E3'], s72 - 0.05, 2.0, 0.44, 0.3, 0.3)
+    chord(['F#1', 'C#2', 'F#2', 'A2', 'C#3'], s72 + 1.95, 1.4, 0.42, 0.3, 0.3)
+    B = T(72, 78)
+    mpeep(B - 0.4, 2000, 2300, 2200, 0.10, 0.30, 0.25)
+    plop(B, 0.45, 95); gl('E7', B, 0.25, 1.4); hp('E6', B, 0.4, 0.8)
+    for i in range(9):
+        f = 2400 + 250 * (i % 4) + 70 * i
+        (mpeep if i % 2 == 0 else peep)(B + 0.12 + 0.15 * i, f, f * 1.3, f * 1.08, 0.08, 0.44 - 0.02 * i, (0.25 if i % 2 == 0 else -0.2))
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3'], B, s73 - B + 0.2, 0.46, 0.2, 0.3)
+    # --- 73 : the dance! 120 bpm : soft kick, harp bass, glock tune, string stabs
+    b0 = T(73, 18); bt = 0.5
+    bass_line = ['D3', 'D3', 'A2', 'A2', 'B2', 'B2', 'G2', 'A2']
+    tune = ['F#5', 'A5', 'B5', 'A5', 'F#5', 'E5', 'D5', 'E5', 'F#5', 'A5', 'D6', 'B5', 'A5', 'F#5', 'E5', 'D5']
+    for j in range(8):
+        tb = b0 + j * bt
+        if tb > s74: break
+        plop(tb, 0.38, 52); hp(bass_line[j % 8], tb, 0.40, 0.4)
+        gl(tune[(2 * j) % 16], tb, 0.20, 0.6); gl(tune[(2 * j + 1) % 16], tb + bt / 2, 0.16, 0.5)
+        if j % 2 == 1: ens(violin, 'str', 'violin', ('D5', 'F#5', 'B4', 'A4')[(j // 2) % 4], tb + bt / 2, 0.18, 0.42, 0.01, 0.1, [0.8, 1.0, 0.9], 2)
+        sparkle(tb, 2, 0.006, 3000, 300, 0.05)
+    chord(['D2', 'A2', 'D3', 'F#3'], s73 - 0.05, b0 - s73 + 0.1, 0.40, 0.2, 0.2)
+    for i in range(6): (peep if i % 2 else mpeep)(T(73, 30) + 0.75 * i, 2300 + 120 * i, 2900, 2600, 0.09, 0.36, (-0.2 if i % 2 else 0.25))
+    # --- 74 : the comet streaks across; horns call; fireworks; yawns; a soft cadence
+    whoosh(T(74, 20), T(74, 74), 0.45, -0.4, 0.9, 1200, 8000, 740, 0.75)
+    for n, t, d in (('A3', 0.9, 0.6), ('D4', 1.5, 0.6), ('E4', 2.1, 0.5), ('F#4', 2.6, 1.0)):
+        ens(hornF, 'brass', 'horn', n, s74 + t, d + 0.1, 0.55, 0.08, 0.5, None, 2)
+        ens(violinF, 'str', 'violin', re.sub(r'\d', lambda m: str(int(m[0]) + 1), n), s74 + t, d + 0.1, 0.50, 0.08, 0.5, [0.9, 1.0, 0.9], 3)
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3'], s74 - 0.05, 1.5, 0.50, 0.2, 0.3)
+    chord(['G1', 'D2', 'G2', 'B2', 'D3', 'G3'], s74 + 1.45, T(74, 70) - s74 - 1.45, 0.54, 0.2, 0.2)
+    for j in range(3):
+        tf = T(74, 70 + 6 * j)
+        whoosh(tf - 0.02, tf + 0.9, 0.55, (-0.4, 0.4, 0.0)[j], (-0.4, 0.4, 0.0)[j], 600, 9000, 750 + j, 0.06)
+        plop(tf, 0.30, 45); sparkle(tf + 0.05, 14, 0.011, 2400 + 300 * j, 140, 0.04)
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3', 'D4', 'F#4', 'A4'], T(74, 70) - 0.05, 1.8, 0.80, 0.02, 0.8, [1.2, 1.0, 0.7], True)
+    for i, n in enumerate(('D7', 'A6', 'F#6', 'D6', 'A5', 'F#5')): gl(n, T(74, 70) + 0.05 * i, 0.24, 1.6)
+    yawn(T(74, 95), 1500, 0.32, 0.25, True); yawn(T(74, 107), 1300, 0.32, -0.2, False)
+    chord(['G2', 'D3', 'G3', 'B3', 'D4'], T(74, 88), 1.0, 0.40, 0.4, 0.4)
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3'], T(74, 88) + 0.95, DUR - T(74, 88) - 0.95, 0.40, 0.4, 1.0, [1.0, 0.8, 0.4])
+    for i, n in enumerate(('A5', 'F#5', 'D5')): hp(n, T(74, 112) + 0.12 * i, 0.26, 1.6)
+    shimmer([(0, 0.5), (T(71, 88), 0.9), (s72, 0.6), (s73, 0.7), (s74, 0.6), (T(74, 70), 1.0), (DUR, 0.4)])
+    S.swell_pts = [(T(71, 88), 1.8, 0.12), (T(74, 70), 2.4, 0.18)]
+    calm_wind(0.10)
+    return dict()
+
+
+# ================================================================= CLIP 8 : GOING HOME
+def clip8():
+    s81, s82, s83, s84 = (START[i] for i in (81, 82, 83, 84))
+    crackle(0, s82 + 0.6, 0.35, 11, 3.0)
+    # --- 81 : a sleepy music box; the star chimes down; wake-up peeps; up we get
+    lull = ['A5', 'F#5', 'D5', 'F#5', 'E5', 'C#5', 'A4', 'B4', 'C#5', 'D5']
+    for i, n in enumerate(lull): gl(n, s81 + 0.2 + 0.42 * i, 0.12, 1.4)
+    chord(['D2', 'A2', 'D3', 'F#3'], -0.05, 2.2, 0.36, 0.6, 0.4, [0.8, 1.0, 0.9])
+    chord(['A1', 'E2', 'A2', 'C#3', 'E3'], 2.15, s82 - 2.15 + 0.3, 0.36, 0.3, 0.4)
+    for i, n in enumerate(('D7', 'A6', 'F#6', 'D6')): gl(n, T(81, 44) + 0.07 * i, 0.16, 1.4)
+    sparkle(T(81, 40), 10, 0.008, 2800, 120, 0.07)
+    peep(T(81, 52), 1700, 2100, 2000, 0.14, 0.30, -0.2)
+    mpeep(T(81, 66), 1500, 1700, 1600, 0.22, 0.28, 0.25, 0.02, 0.05)
+    rustle(T(81, 76), 0.8, 0.25, 0.0, 160)
+    peep(T(81, 92), 2200, 2700, 2600, 0.10, 0.34, -0.2); mpeep(T(81, 96), 2200, 2700, 2600, 0.10, 0.30, 0.25)
+    # --- 82 : walking home through the garden: the theme, gentler; Moka yawns
+    for i, t in enumerate(wsteps(82, 6, 10, 10.2)): hp(('D4', 'A4', 'F#4', 'A4')[i % 4], t, 0.22, 0.5); crunch(t, 0.14, -0.2, 800 + i, 0.08)
+    for i, t in enumerate(wsteps(82, 10, 11, 9.0)): hp(('A4', 'D5', 'B4', 'D5')[i % 4], t, 0.18, 0.5); crunch(t, 0.12, 0.2, 850 + i, 0.08)
+    L = s83 - s82
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3'], s82 - 0.05, L * 0.5, 0.42, 0.3, 0.3, [0.8, 1.0, 0.9])
+    chord(['G2', 'D3', 'G3', 'B3', 'D4'], s82 + L * 0.5, L * 0.5 + 0.2, 0.42, 0.2, 0.3, [0.9, 1.0, 0.9])
+    theme(['A4', 'D5', 'E5', 'F#5', 'A5', 'G5', 'F#5', 'E5'], s82 + 0.3, L / 8.4, L / 8.2, 0.60)
+    yawn(T(82, 58), 1450, 0.30, 0.25, True); coo(T(82, 72), False, 0.26, -0.2)
+    # --- 83 : out onto the snow; the wind returns; the igloo's warm light: horns, softly
+    calm_wind(0.22)
+    for i, t in enumerate(wsteps(83, 6, 10, 9.6)): crunch(t, 0.30, -0.15, 900 + i, 0.12)
+    for i, t in enumerate(wsteps(83, 9, 10, 9.2)): crunch(t, 0.26, 0.15, 950 + i, 0.12)
+    chord(['B1', 'F#2', 'B2', 'D3', 'F#3'], s83 - 0.05, T(83, 70) - s83, 0.40, 0.3, 0.3)
+    place(BUS['wood'], oboe.note(midi('F#4'), 0.8, 0.36, 0.1, 0.3), s83 + 0.4, -0.2)
+    place(BUS['wood'], oboe.note(midi('E4'), 0.5, 0.34, 0.1, 0.3), s83 + 1.3, -0.2)
+    place(BUS['wood'], oboe.note(midi('D4'), 1.0, 0.34, 0.1, 0.3), s83 + 1.9, -0.2)
+    H = T(83, 70)
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3', 'D4'], H - 0.05, s84 - H + 0.3, 0.58, 0.4, 0.4, [0.8, 1.0, 1.0], True)
+    for n, t, d in (('A3', 0.0, 0.5), ('D4', 0.5, 0.5), ('E4', 1.0, 0.4), ('F#4', 1.4, 1.2)):
+        ens(hornF, 'brass', 'horn', n, H + t, d + 0.1, 0.45, 0.15, 0.5, None, 2)
+    peep(T(83, 74), 1800, 2500, 2600, 0.24, 0.34, -0.2, 0.01); mpeep(T(83, 78), 1800, 2500, 2600, 0.24, 0.30, 0.25, 0.01)
+    # --- 84 : goodnight. The lullaby, a last lub-dub, the theme in D major, fading under the stars
+    for i, n in enumerate(lull): gl(n, s84 + 0.3 + 0.5 * i, 0.10, 1.6)
+    chord(['G2', 'D3', 'G3', 'B3', 'D4'], s84 - 0.05, 2.2, 0.42, 0.3, 0.4)
+    coo(T(84, 20), True, 0.24, 0.25); coo(T(84, 26), False, 0.24, -0.2)
+    for f_ in (74, 86): heartbeat(T(84, f_), 0.32); gl('A6', T(84, f_), 0.18, 1.6)
+    c = [s84 + 2.2, s84 + 3.4]
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3'], c[0] - 0.05, 1.25, 0.50, 0.3, 0.4, [0.9, 1.0, 0.9])
+    chord(['D2', 'A2', 'D3', 'F#3', 'A3', 'E4'], c[1] - 0.05, DUR - c[1], 0.50, 0.4, 1.6, [1.0, 0.8, 0.3])
+    for n, t, d in (('A4', c[0], 0.5), ('D5', c[0] + 0.5, 0.5), ('E5', c[0] + 1.0, 0.4), ('F#5', c[1], 1.6)):
+        ens(violinF, 'str', 'violin', n, t - 0.05, d + 0.1, 0.55, 0.15, 0.6, [0.8, 1.0, 0.95], 3)
+        place(BUS['wood'], flute.note(midi(n) + 12, d, 0.20, 0.06, 0.3), t - 0.03, S.PAN['flute'])
+    for i, n in enumerate(('D5', 'F#5', 'A5', 'D6')): hp(n, FILM - 1.0 + 0.15 * i, 0.26, 2.2)
+    shimmer([(0, 0.4), (s82, 0.4), (s83, 0.2), (H, 0.5), (s84, 0.5), (FILM, 0.3), (DUR, 0)])
+    S.swell_pts = [(H, 1.6, 0.10)]
+    return dict()
+
+
 def perc():
     def swell(peak, dur, g):
         cy = 'samples/VSCO 1 Percussion/varMetal/Cymbals/susp/susp_hit_softmall_roll2_cresc.wav'
@@ -397,7 +613,7 @@ def perc():
 
 
 def main():
-    {2: clip2, 3: clip3, 4: clip4, 5: clip5}[CLIP]()
+    {2: clip2, 3: clip3, 4: clip4, 5: clip5, 6: clip6, 7: clip7, 8: clip8}[CLIP]()
     perc()
     g = dict(str=1.10, low=0.85, wood=1.15, brass=0.80, harp=0.95, glock=0.95, piano=1.25, perc=0.90)
     send = dict(str=0.50, low=0.36, wood=0.55, brass=0.60, harp=0.52, glock=0.65, piano=0.45, perc=0.42)

@@ -163,6 +163,7 @@ def flippers_ok(c, who=None, margin=0.02, iters=3):
                 mm = -9
                 for p in Fv[sel[sn]]:
                     q = bt.find_nearest(Vector(p))
+                    if q[0] is None: continue
                     dd = q[3] if F.inside(bt, p) else -q[3]
                     mm = max(mm, dd)
                 need[sn][i] = max(0.0, mm + margin)
